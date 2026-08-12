@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistemas de Governo - Grupo 6</title>
+    <style>
+        /* ===== RESET E ESTILOS GERAIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            color: #1a2a3a;
+            line-height: 1.6;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #0b2a3e, #1a4a6b);
+            color: #fff;
+            padding: 30px 20px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.85;
+            margin-top: 6px;
+        }
+
+        .grupo {
+            background: rgba(255,255,255,0.15);
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        /* ===== NAVEGAÇÃO POR ABAS ===== */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #fff;
+            padding: 12px 10px 0;
+            border-bottom: 3px solid #1a4a6b;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .nav-tabs button {
+            background: transparent;
+            border: none;
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #3a5a7a;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-tabs button:hover {
+            background: #e8edf3;
+            color: #0b2a3e;
+        }
+
+        .nav-tabs button.ativo {
+            background: #1a4a6b;
+            color: #fff;
+            box-shadow: 0 -2px 8px rgba(26,74,107,0.3);
+        }
+
+        .nav-tabs button.ativo::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #ffb347;
+            border-radius: 2px;
+        }
+
+        /* ===== CONTEÚDO DAS ABAS ===== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .aba-conteudo {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .aba-conteudo.ativo {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARDS E ELEMENTOS ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            border-left: 6px solid #1a4a6b;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card h3 {
+            color: #1a4a6b;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .card .icone {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .card ul, .card p {
+            font-size: 0.95rem;
+            color: #2d3f4f;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card ul li {
+            padding: 4px 0 4px 26px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231a4a6b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E") left center no-repeat;
+            background-size: 16px;
+        }
+
+        .card .vantagem {
+            border-left-color: #2ecc71;
+        }
+        .card .limitacao {
+            border-left-color: #e74c3c;
+        }
+        .card .destaque {
+            border-left-color: #f39c12;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .badge-verde { background: #d5f5e3; color: #1a7a42; }
+        .badge-vermelho { background: #fadbd8; color: #922b21; }
+        .badge-azul { background: #d4e6f1; color: #1a5276; }
+
+        /* ===== TABELA COMPARATIVA ===== */
+        .tabela-sistemas {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin: 20px 0;
+        }
+
+        .tabela-sistemas th {
+            background: #1a4a6b;
+            color: #fff;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .tabela-sistemas td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e9edf2;
+            vertical-align: top;
+        }
+
+        .tabela-sistemas tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tabela-sistemas tr:hover td {
+            background: #f7faff;
+        }
+
+        /* ===== PERGUNTA ===== */
+        .pergunta-box {
+            background: linear-gradient(135deg, #fff5e6, #fef3e0);
+            border-radius: 16px;
+            padding: 30px 28px;
+            border: 2px dashed #e67e22;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .pergunta-box h3 {
+            color: #a04000;
+            font-size: 1.4rem;
+        }
+
+        .pergunta-box p {
+            font-size: 1.1rem;
+            color: #5d3a1a;
+            margin-top: 8px;
+        }
+
+        /* ===== REFERÊNCIAS ===== */
+        .ref-box {
+            background: #e8edf3;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 20px;
+        }
+
+        .ref-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .ref-box ul li {
+            padding: 4px 0 4px 28px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231a4a6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'%3E%3C/path%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'%3E%3C/path%3E%3C/svg%3E") left center no-repeat;
+            background-size: 18px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 24px 20px;
+            background: #0b2a3e;
+            color: #b0c4d8;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+
+        footer span {
+            color: #ffb347;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 700px) {
+            header h1 { font-size: 1.6rem; }
+            .nav-tabs button { padding: 10px 14px; font-size: 0.85rem; }
+            .card-grid { grid-template-columns: 1fr; }
+            .tabela-sistemas th, .tabela-sistemas td { padding: 10px 8px; font-size: 0.9rem; }
+        }
+
+        @media (max-width: 480px) {
+            .nav-tabs { flex-direction: column; align-items: stretch; }
+            .nav-tabs button { border-radius: 0; }
+            .nav-tabs button.ativo::after { display: none; }
+            .pergunta-box p { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <h1>🏛️ Sistemas de Governo</h1>
+        <p>Presidencialismo · Parlamentarismo · Semipresidencialismo</p>
+        <span class="grupo">👥 Grupo 6 — Adrian, Manoel, Renan e Hyago</span>
+    </header>
+
+    <!-- ===== NAVEGAÇÃO ===== -->
+    <nav class="nav-tabs" id="navTabs">
+        <button class="ativo" data-aba="inicio">📌 Início</button>
+        <button data-aba="presidencialismo">🇧🇷 Presidencialismo</button>
+        <button data-aba="parlamentarismo">🇬🇧 Parlamentarismo</button>
+        <button data-aba="semipresidencialismo">🇫🇷 Semipresidencialismo</button>
+        <button data-aba="comparativo">📊 Comparativo</button>
+        <button data-aba="pergunta">❓ Pergunta</button>
+    </nav>
+
+    <!-- ===== CONTEÚDO ===== -->
+    <div class="container">
+
+        <!-- ==================== ABA INÍCIO ==================== -->
+        <section class="aba-conteudo ativo" id="aba-inicio">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">📌 O que são Sistemas de Governo?</h2>
+            <p style="font-size: 1.1rem; max-width: 750px; margin: 12px 0 20px;">
+                São as regras que definem como o <strong>Poder Executivo</strong> se relaciona com o 
+                <strong>Poder Legislativo</strong> e como o chefe de governo é escolhido e pode ser substituído. 
+                Eles determinam a <strong>governabilidade</strong> e a <strong>estabilidade</strong> de um país.
+            </p>
+
+            <div class="card-grid">
+                <div class="card destaque">
+                    <span class="icone">🗳️</span>
+                    <h3>Presidencialismo</h3>
+                    <p>Presidente = Chefe de Estado e Governo. Eleito pelo povo. Mandato fixo.</p>
+                    <span class="badge badge-azul">Ex: Brasil, EUA</span>
+                </div>
+                <div class="card destaque">
+                    <span class="icone">🏛️</span>
+                    <h3>Parlamentarismo</h3>
+                    <p>Primeiro-Ministro = Chefe de Governo. Escolhido pelo Parlamento.</p>
+                    <span class="badge badge-azul">Ex: Reino Unido, Alemanha</span>
+                </div>
+                <div class="card destaque">
+                    <span class="icone">⚖️</span>
+                    <h3>Semipresidencialismo</h3>
+                    <p>Presidente (eleito) + Primeiro-Ministro (parlamentar). Modelo híbrido.</p>
+                    <span class="badge badge-azul">Ex: França, Portugal</span>
+                </div>
+            </div>
+
+            <div style="background: #d4e6f1; border-radius: 12px; padding: 18px 22px; margin-top: 12px;">
+                <p style="font-weight: 600; color: #1a5276;">🎯 Navegue pelas abas acima para explorar cada sistema em detalhe!</p>
+            </div>
+        </section>
+
+        <!-- ==================== ABA PRESIDENCIALISMO ==================== -->
+        <section class="aba-conteudo" id="aba-presidencialismo">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">🇧🇷 Presidencialismo</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <span class="icone">⚙️</span>
+                    <h3>Como funciona</h3>
+                    <ul>
+                        <li>Presidente = Chefe de Estado <strong>e</strong> Chefe de Governo.</li>
+                        <li>Eleito pelo voto popular direto.</li>
+                        <li>Mandato com tempo fixo (ex: 4 anos no Brasil).</li>
+                        <li>Não pode dissolver o Parlamento.</li>
+                        <li>Independência entre Executivo e Legislativo.</li>
+                    </ul>
+                </div>
+
+                <div class="card vantagem">
+                    <span class="icone">✅</span>
+                    <h3>Vantagens</h3>
+                    <ul>
+                        <li>Líder claramente identificado pelo eleitor.</li>
+                        <li>Estabilidade de mandato para políticas de longo prazo.</li>
+                        <li>Responsabilização (accountability) direta nas eleições.</li>
+                    </ul>
+                </div>
+
+                <div class="card limitacao">
+                    <span class="icone">❌</span>
+                    <h3>Limitações</h3>
+                    <ul>
+                        <li>Risco de paralisia se Presidente não tiver maioria no Congresso.</li>
+                        <li>Governo dividido trava aprovação de leis e orçamento.</li>
+                        <li>Única saída para crises = <strong>impeachment</strong> (processo longo e traumático).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: #eaf4ea; border-radius: 12px; padding: 16px 20px; border-left: 5px solid #2ecc71;">
+                <p><strong>📌 Exemplos:</strong> Brasil, Estados Unidos, México, Argentina.</p>
+            </div>
+        </section>
+
+        <!-- ==================== ABA PARLAMENTARISMO ==================== -->
+        <section class="aba-conteudo" id="aba-parlamentarismo">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">🇬🇧 Parlamentarismo</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <span class="icone">⚙️</span>
+                    <h3>Como funciona</h3>
+                    <ul>
+                        <li>Primeiro-Ministro (PM) = Chefe de Governo.</li>
+                        <li>PM é <strong>escolhido pelo Parlamento</strong>, não pelo voto popular.</li>
+                        <li>Governo depende da confiança do Legislativo.</li>
+                        <li>Voto de desconfiança derruba o governo.</li>
+                        <li>Chefe de Estado é separado (Monarca ou Presidente cerimonial).</li>
+                    </ul>
+                </div>
+
+                <div class="card vantagem">
+                    <span class="icone">✅</span>
+                    <h3>Vantagens</h3>
+                    <ul>
+                        <li>Maior integração entre Executivo e Legislativo.</li>
+                        <li>Facilita a aprovação de leis e do programa de governo.</li>
+                        <li>Troca de governo rápida em crises (menos traumática que impeachment).</li>
+                    </ul>
+                </div>
+
+                <div class="card limitacao">
+                    <span class="icone">❌</span>
+                    <h3>Limitações</h3>
+                    <ul>
+                        <li>Instabilidade em sistemas multipartidários (governos curtos).</li>
+                        <li>O povo <strong>não elege</strong> diretamente o Chefe de Governo.</li>
+                        <li>Poder concentrado no Parlamento.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: #eaf4ea; border-radius: 12px; padding: 16px 20px; border-left: 5px solid #2ecc71;">
+                <p><strong>📌 Exemplos:</strong> Reino Unido, Alemanha, Canadá, Japão.</p>
+            </div>
+        </section>
+
+        <!-- ==================== ABA SEMIPRESIDENCIALISMO ==================== -->
+        <section class="aba-conteudo" id="aba-semipresidencialismo">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">🇫🇷 Semipresidencialismo</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <span class="icone">⚙️</span>
+                    <h3>Como funciona</h3>
+                    <ul>
+                        <li>Modelo <strong>híbrido</strong>: Presidente + Primeiro-Ministro.</li>
+                        <li>Presidente eleito pelo povo (Chefe de Estado).</li>
+                        <li>Primeiro-Ministro escolhido pelo Parlamento (Chefe de Governo).</li>
+                        <li>Presidente cuida de defesa e relações exteriores.</li>
+                        <li>Primeiro-Ministro cuida da administração interna.</li>
+                    </ul>
+                </div>
+
+                <div class="card vantagem">
+                    <span class="icone">✅</span>
+                    <h3>Vantagens</h3>
+                    <ul>
+                        <li>Equilíbrio de poderes (evita concentração).</li>
+                        <li>Estabilidade (Presidente fica) + flexibilidade (PM pode ser trocado).</li>
+                        <li>Agilidade em crises sem impeachment.</li>
+                    </ul>
+                </div>
+
+                <div class="card limitacao">
+                    <span class="icone">❌</span>
+                    <h3>Limitações</h3>
+                    <ul>
+                        <li><strong>Coabitação</strong>: Presidente e PM de partidos opostos geram conflito.</li>
+                        <li>Confusão sobre quem é responsável por cada decisão.</li>
+                        <li>Pode gerar imobilismo e obstrução da governança.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: #eaf4ea; border-radius: 12px; padding: 16px 20px; border-left: 5px solid #2ecc71;">
+                <p><strong>📌 Exemplos:</strong> França, Portugal, Ucrânia, Finlândia.</p>
+            </div>
+
+            <div style="background: #fff3e0; border-radius: 12px; padding: 16px 20px; margin-top: 16px; border-left: 5px solid #f39c12;">
+                <p><strong>📌 Curiosidade:</strong> A França viveu <strong>3 períodos de coabitação</strong> (1986–1988, 1993–1995 e 1997–2002), com Presidente e PM de partidos rivais.</p>
+            </div>
+        </section>
+
+        <!-- ==================== ABA COMPARATIVO ==================== -->
+        <section class="aba-conteudo" id="aba-comparativo">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">📊 Comparativo entre os Sistemas</h2>
+
+            <table class="tabela-sistemas">
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th>Presidencialismo</th>
+                        <th>Parlamentarismo</th>
+                        <th>Semipresidencialismo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Chefe de Estado</strong></td>
+                        <td>Presidente</td>
+                        <td>Monarca / Presidente cerimonial</td>
+                        <td>Presidente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Chefe de Governo</strong></td>
+                        <td>Presidente</td>
+                        <td>Primeiro-Ministro</td>
+                        <td>Primeiro-Ministro</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Escolha do Chefe</strong></td>
+                        <td>Voto popular direto</td>
+                        <td>Escolhido pelo Parlamento</td>
+                        <td>Presidente (voto) / PM (Parlamento)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mandato</strong></td>
+                        <td>Fixo (não cai por voto)</td>
+                        <td>Depende da confiança do Parlamento</td>
+                        <td>Presidente fixo / PM depende do Parlamento</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Relação Executivo-Legislativo</strong></td>
+                        <td>Independentes</td>
+                        <td>Integrados (governo vem do Legislativo)</td>
+                        <td>Mista</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vantagem principal</strong></td>
+                        <td>Estabilidade e escolha direta</td>
+                        <td>Governabilidade e flexibilidade</td>
+                        <td>Equilíbrio e estabilidade</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Limitação principal</strong></td>
+                        <td>Paralisia e impeachment</td>
+                        <td>Instabilidade e falta de voto direto</td>
+                        <td>Coabitação e confusão de responsabilidades</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+                <span class="badge badge-azul">🇧🇷 Presidencialismo: Brasil, EUA</span>
+                <span class="badge badge-verde">🇬🇧 Parlamentarismo: Reino Unido, Alemanha</span>
+                <span class="badge badge-azul">🇫🇷 Semipresidencialismo: França, Portugal</span>
+            </div>
+        </section>
+
+        <!-- ==================== ABA PERGUNTA ==================== -->
+        <section class="aba-conteudo" id="aba-pergunta">
+            <h2 style="color: #1a4a6b; font-size: 1.8rem;">❓ Pergunta para Discussão</h2>
+
+            <div class="pergunta-box">
+                <h3>🗣️ Em momentos de crise política, qual sistema de governo você acredita que consegue resolver os problemas com mais rapidez e menos traumas institucionais?</h3>
+                <p style="font-size: 1.2rem; font-weight: 500; margin-top: 16px;">
+                    <strong>Presidencialismo</strong> (mandato fixo, mas impeachment demorado) 
+                    <strong style="color: #1a4a6b;">ou</strong> 
+                    <strong>Parlamentarismo</strong> (troca rápida de governo, mas pode gerar instabilidade)?
+                </p>
+                <p style="font-style: italic; color: #5d3a1a; margin-top: 12px;">Justifique sua resposta com argumentos baseados nos sistemas estudados.</p>
+            </div>
+
+            <div style="background: #e8edf3; border-radius: 12px; padding: 18px 22px; margin-top: 16px;">
+                <p><strong>💡 Dica para o debate:</strong> Considere a situação política do Brasil, a experiência da França com coabitação e a agilidade do Reino Unido em trocar primeiros-ministros.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>🏛️ <span>Sistemas de Governo</span> — Grupo 6 (Adrian, Manoel, Renan e Hyago) &bull; Trabalho de Ciência Política</p>
+        <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 4px;">Conteúdo descritivo — sem defesa de um sistema específico</p>
+    </footer>
+
+    <!-- ===== JAVASCRIPT (ABAS) ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const botoes = document.querySelectorAll('[data-aba]');
+            const conteudos = document.querySelectorAll('.aba-conteudo');
+
+            botoes.forEach(botao => {
+                botao.addEventListener('click', function() {
+                    // Remove classe 'ativo' de todos os botões
+                    botoes.forEach(b => b.classList.remove('ativo'));
+                    // Adiciona ao botão clicado
+                    this.classList.add('ativo');
+
+                    // Esconde todos os conteúdos
+                    conteudos.forEach(c => c.classList.remove('ativo'));
+
+                    // Mostra o conteúdo correspondente
+                    const alvo = this.getAttribute('data-aba');
+                    const conteudoAlvo = document.getElementById('aba-' + alvo);
+                    if (conteudoAlvo) {
+                        conteudoAlvo.classList.add('ativo');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
